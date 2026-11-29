@@ -14,14 +14,20 @@ def normalize_url(value):
     value = value.strip()
     if not value:
         return None
-    parsed = urlparse(value)
-    if parsed.scheme and "://" not in value:
-        return None
     if "://" not in value:
+        try:
+            parsed = urlparse(value)
+        except ValueError:
+            return None
+        if parsed.scheme:
+            return None
         value = "https://" + value
-        parsed = urlparse(value)
 
-    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+    try:
+        parsed = urlparse(value)
+        if parsed.scheme not in ("http", "https") or not parsed.hostname:
+            return None
+    except ValueError:
         return None
     return value
 
@@ -37,6 +43,11 @@ def analyze():
     url = normalize_url(str(data.get("url", "")))
     if not url:
         return jsonify({"error": "Please enter a URL"}), 400
+
+    try:
+        c.validate_url(url)
+    except c.UnsafeDestinationError as exc:
+        return jsonify({"error": str(exc)}), 400
 
     try:
         lex_ftrs = l.analyze_url(url)
@@ -59,6 +70,8 @@ def analyze():
             "combined_score": round(combined, 3),
             "verdict": verdict,
         })
+    except c.UnsafeDestinationError as exc:
+        return jsonify({"error": str(exc)}), 400
     except Exception as exc:
         return jsonify({"error": f"Analysis failed: {exc}"}), 500
 

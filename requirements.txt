@@ -4,3 +4,4 @@ dnspython==2.7.0
 python-whois==0.9.6
 requests==2.32.3
 tldextract==5.1.2
+urllib3==2.3.0

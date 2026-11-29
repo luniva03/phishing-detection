@@ -19,6 +19,7 @@ htmlcov/
 # Generated frontend files
 node_modules/
 build/
+dist/
 
 # OS files
 .DS_Store

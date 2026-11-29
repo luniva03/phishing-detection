@@ -18,6 +18,7 @@ In a second terminal, start the React frontend:
 
 ```bash
 cd phishing-frontend
+npm install
 npm start
 ```
 
@@ -46,4 +47,6 @@ below 0.12 are **LIKELY SAFE**, scores from 0.12 to below 0.35 are
 
 Unavailable WHOIS or DNS data is treated as unknown rather than suspicious.
 These rule-based results are indicators, not a guarantee that a URL is safe.
+Page fetching is limited to public hosts on standard HTTP/HTTPS ports, and
+private destinations are blocked, including when reached through redirects.
 
