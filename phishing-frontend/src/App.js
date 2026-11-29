@@ -23,6 +23,11 @@ function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: url.trim() }),
       });
+      if (!response.headers.get("content-type")?.includes("application/json")) {
+        throw new Error(
+          "The API returned an unexpected response. Start the Python backend with `python3 app.py` and try again."
+        );
+      }
       const data = await response.json();
       if (!response.ok) {
         throw new Error(data.error || "Could not analyze URL");
