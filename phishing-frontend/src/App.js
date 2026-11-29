@@ -3,14 +3,36 @@ import "./App.css";
 
 function App() {
   const [url, updateUrl] = useState("");
-  const [res, updateRes] = useState("No URL checked yet");
+  const [result, updateResult] = useState(null);
+  const [error, updateError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const checkButton = () => {
+  const checkButton = async () => {
     if (url.trim() === "") {
-      updateRes("Please enter a URL");
+      updateError("Please enter a URL");
+      updateResult(null);
       return;
     }
-    updateRes("Checking...");
+
+    setLoading(true);
+    updateError("");
+    updateResult(null);
+    try {
+      const response = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: url.trim() }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "Could not analyze URL");
+      }
+      updateResult(data);
+    } catch (error) {
+      updateError(error.message);
+    } finally {
+      setLoading(false);
+    }
   };
   return (
     <div className="app">
@@ -26,16 +48,34 @@ function App() {
           placeholder="https://example.com"
           value={url}
           onChange={(e) => updateUrl(e.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              checkButton();
+            }
+          }}
           className="url-input"
         />
 
-        <button className="check-btn" onClick={checkButton}>
-          Check URL
+        <button className="check-btn" onClick={checkButton} disabled={loading}>
+          {loading ? "Checking..." : "Check URL"}
         </button>
 
         <div className="result-box">
           <h3>Result</h3>
-          <p>{res}</p>
+          {loading && <p>Checking...</p>}
+          {error && <p className="error-text">{error}</p>}
+          {result && (
+            <div className={`verdict verdict-${result.verdict.toLowerCase().replace(" ", "-")}`}>
+              <strong>{result.verdict}</strong>
+              <span>Combined score: {result.combined_score}</span>
+              <div className="score-grid">
+                <span>Lexical: {result.lexical_score}</span>
+                <span>Network: {result.network_score}</span>
+                <span>Content: {result.content_score}</span>
+              </div>
+            </div>
+          )}
+          {!loading && !error && !result && <p>No URL checked yet</p>}
         </div>
       </div>
     </div>

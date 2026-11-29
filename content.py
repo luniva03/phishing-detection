@@ -84,5 +84,4 @@ def content_score(features: dict) -> float:
     if features["low_link_ratio"]:           score += 0.20
     if features["redirect_count"] > 2:       score += 0.10
     if features["disabled_right_click"]:     score += 0.15
-    if not features["has_copyright"]:        score += 0.05
     return min(score, 1.0)

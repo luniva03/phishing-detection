@@ -131,24 +131,20 @@ def dns_features(domain: str) -> dict:
 def net_score(whois_f: dict, dns_f: dict) -> float:
     score = 0.0
 
-    if not whois_f.get('whois_success', False):
-        score += 0.25
-    else:
+    if whois_f.get('whois_success', False):
         age = whois_f.get('domain_age_days', -1)
         if 0 < age < 30:
             score += 0.40
         elif 30 <= age < 90:
             score += 0.20
-        elif age < 0:
-            score += 0.15
 
-    if dns_f.get('ttl_value', 9999) < 300:
-        score += 0.15
-
-    if not dns_f.get('has_mx_record', False):
-        score += 0.05
-
-    if not dns_f.get('has_spf', False):
-        score += 0.05
+    if dns_f.get('success', False):
+        if dns_f.get('resolves_to_private_ip', False):
+            score += 0.30
+        ttl = dns_f.get('ttl_value', -1)
+        if 0 <= ttl < 60:
+            score += 0.10
+        elif 60 <= ttl < 300:
+            score += 0.05
 
     return min(score, 1.0)
