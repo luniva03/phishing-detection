@@ -1,36 +1,52 @@
 # URL phishing-detector
 
+## Run locally
+
+Install the Python dependencies:
+
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+Start the Python API:
+
+```bash
+python3 app.py
+```
+
+In a second terminal, start the React frontend:
+
+```bash
+cd phishing-frontend
+npm install
+npm start
+```
+
+Open http://localhost:3000.
+
+## Example URLs to check
+
+Try these in the detector:
+
+- `https://example.com/` — expected **LIKELY SAFE**
+- `http://secure-login.example/verify-account` — expected **SUSPICIOUS**
+- `http://secure-login-verify-account-update.example/192.0.2.1@bank-password-confirm/%2Fsecurity/very-long-path-segment` — expected **PHISHING**
+
+The `.example` domain is reserved for documentation and will not open as a
+real site. Those two cases demonstrate URL-pattern scoring only; results for
+real sites may vary with DNS and page-content checks.
+
 ## About
-This project detects phishing URLs.
+This project detects phishing URLs using a rule-based combination of lexical,
+network, and page-content checks. It does not use a machine-learning model.
 
-We have assigned score points 1-3 in each checks, 1 being the lowest and 3 being the highest.
-Following are the max scores of each check:
-url_length = 2
-num_hyphen = 2
-num_dots = 2
-num_digits = 2
-has_ip = 3
-has_@ = 3
-num_subdomain = 2
-num_sus_word = 2
-sus_tld = 2
-path_length = 2
-has_hex_encoding = 3
-uses_https = 3 (if not condition)
+Scores range from 0 to 1. The combined score gives the strongest category
+(lexical, network, or content) 60% weight and the other two 20% each. Scores
+below 0.12 are **LIKELY SAFE**, scores from 0.12 to below 0.35 are
+**SUSPICIOUS**, and scores of 0.35 or higher are **PHISHING**.
 
-Total max score = 28
-
-SAFE (0% - 25%) -> Normal URL
-SUSPICIOUS (25% - 50%) -> Some risk signals
-PHISHING (50% +) -> Many red flags
-
-Applying above into max score:
-SAFE -> 25% of 28 ~~ 7
-SUSPICIOUS -> 50% of 28 ~~ 14
-PHISHING -> >14
-
-So,
-SAFE <=7
-SUSPICIOUS <=14
-PHISHING >14
+Unavailable WHOIS or DNS data is treated as unknown rather than suspicious.
+These rule-based results are indicators, not a guarantee that a URL is safe.
+Page fetching is limited to public hosts on standard HTTP/HTTPS ports, and
+private destinations are blocked, including when reached through redirects.
 

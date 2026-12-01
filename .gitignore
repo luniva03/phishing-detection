@@ -1,1 +1,25 @@
-model/phishing_model.pkl
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Generated frontend files
+node_modules/
+build/
+dist/
+
+# OS files
+.DS_Store
